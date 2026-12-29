@@ -7,11 +7,13 @@ const LEGACY_ENTRY = '<script id="vite-legacy-entry"';
 /**
  * SystemJS adds `crossorigin` to every script outside `location.origin`. On webOS
  * that is `file://<app id>-webos` while scripts are `file:///media/...`, so all
- * chunks would count as cross-origin.
+ * chunks would count as cross-origin. SystemJS calls `createScript` on its
+ * prototype, so overriding it on the `System` instance has no effect.
  */
 const PATCH_SYSTEMJS = `<script>(function () {
-      var createScript = System.createScript;
-      System.createScript = function (url) {
+      var proto = System.constructor.prototype;
+      var createScript = proto.createScript;
+      proto.createScript = function (url) {
         var script = createScript.call(this, url);
         script.removeAttribute('crossorigin');
         return script;

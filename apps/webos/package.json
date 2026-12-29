@@ -10,7 +10,7 @@
     "package": "vite build && ares-package dist -o build",
     "tv:install": "ares-install build/com.videoapp.tv_0.1.0_all.ipk",
     "tv:launch": "ares-launch com.videoapp.tv",
-    "tv:inspect": "ares-inspect --app com.videoapp.tv --open"
+    "tv:inspect": "ares-inspect --device emulator --app com.videoapp.tv --open"
   },
   "dependencies": {
     "@video/core": "workspace:*",
