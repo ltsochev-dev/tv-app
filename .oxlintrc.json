@@ -1,0 +1,35 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "react", "import", "unicorn", "oxc"],
+  "categories": { "correctness": "error" },
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    "import/no-cycle": "error"
+  },
+  "ignorePatterns": ["**/dist", "**/build"],
+  "overrides": [
+    {
+      "files": ["packages/core/src/{ui,player,platform,input,api}/**"],
+      "rules": {
+        "no-restricted-imports": ["error", {
+          "patterns": [{
+            "group": ["**/screens/*", "**/App"],
+            "message": "Building blocks must not import screens. Dependencies point downwards."
+          }]
+        }]
+      }
+    },
+    {
+      "files": ["packages/core/src/ui/**"],
+      "rules": {
+        "no-restricted-imports": ["error", {
+          "patterns": [{
+            "group": ["**/screens/*", "**/App", "**/api/*", "**/player/*"],
+            "message": "ui/ is presentational: pass data in as props."
+          }]
+        }]
+      }
+    }
+  ]
+}

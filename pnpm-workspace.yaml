@@ -1,0 +1,10 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Install scripts are denied by default; none of these are needed to build.
+allowBuilds:
+  '@webos-tools/cli': false
+  core-js: false
+  cpu-features: false
+  ssh2: false

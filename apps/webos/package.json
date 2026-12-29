@@ -1,0 +1,29 @@
+{
+  "name": "@video/webos",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "package": "vite build && ares-package dist -o build",
+    "tv:install": "ares-install build/com.videoapp.tv_0.1.0_all.ipk",
+    "tv:launch": "ares-launch com.videoapp.tv",
+    "tv:inspect": "ares-inspect --app com.videoapp.tv --open"
+  },
+  "dependencies": {
+    "@video/core": "workspace:*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-legacy": "^8.2.7",
+    "@vitejs/plugin-react": "^6.4.0",
+    "@webos-tools/cli": "^3.2.6",
+    "terser": "^5.51.4",
+    "vite": "^8.4.6"
+  }
+}
