@@ -17,13 +17,25 @@ export class ApiError extends Error {
   }
 }
 
+/** The server could not be reached at all, as opposed to answering with an error. */
+export class NetworkError extends Error {
+  constructor() {
+    super('Could not reach TMDB');
+    this.name = 'NetworkError';
+  }
+}
+
 export async function tmdbGet<T>(path: string, signal: AbortSignal): Promise<T> {
   const url = new URL(`${BASE_URL}${path}`);
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (isAccessToken) headers.Authorization = `Bearer ${TOKEN}`;
   else url.searchParams.set('api_key', TOKEN);
 
-  const response = await fetch(url.toString(), { signal, headers });
+  const response = await fetch(url.toString(), { signal, headers }).catch(
+    (error: unknown) => {
+      throw signal.aborted ? error : new NetworkError();
+    },
+  );
   if (!response.ok) throw new ApiError(response.status);
   return (await response.json()) as T;
 }

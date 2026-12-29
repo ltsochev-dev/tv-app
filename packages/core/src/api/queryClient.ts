@@ -1,7 +1,14 @@
-import { QueryClient } from '@tanstack/react-query';
-import { ApiError } from './client';
+import { QueryCache, QueryClient } from '@tanstack/react-query';
+import { ApiError, NetworkError } from './client';
+import { reportConnectionLost } from './connection';
 
 export const queryClient = new QueryClient({
+  queryCache: new QueryCache({
+    // Runs once per query, after its retries.
+    onError: (error) => {
+      if (error instanceof NetworkError) reportConnectionLost();
+    },
+  }),
   defaultOptions: {
     queries: {
       staleTime: 10 * 60 * 1000,

@@ -430,6 +430,10 @@ p {
   font-size: 3rem;
 }
 
+.message .button {
+  margin: 3rem 0 0;
+}
+
 .player__embed {
   position: fixed;
   top: 0;

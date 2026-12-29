@@ -3,12 +3,14 @@ import { GetBoundingClientRectAdapter, init } from '@noriginmedia/norigin-spatia
 import { createHashRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { hasTmdbToken } from './api/client';
+import { useIsConnected } from './api/connection';
 import { queryClient } from './api/queryClient';
 import { PlatformContext } from './platform/PlatformContext';
 import type { Platform } from './platform/types';
 import { BrowseScreen } from './screens/BrowseScreen';
 import { MainLayout } from './screens/MainLayout';
 import { MovieScreen } from './screens/MovieScreen';
+import { OfflineScreen } from './screens/OfflineScreen';
 import { PlayerScreen } from './screens/PlayerScreen';
 import { SearchScreen } from './screens/SearchScreen';
 import { TvShowScreen } from './screens/TvShowScreen';
@@ -35,6 +37,8 @@ const router = createHashRouter([
 ]);
 
 export function App({ platform }: { platform: Platform }) {
+  const isConnected = useIsConnected();
+
   if (!hasTmdbToken) {
     return (
       <Message title="TMDB token missing">
@@ -46,7 +50,7 @@ export function App({ platform }: { platform: Platform }) {
   return (
     <PlatformContext value={platform}>
       <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
+        {isConnected ? <RouterProvider router={router} /> : <OfflineScreen />}
       </QueryClientProvider>
     </PlatformContext>
   );
