@@ -1,18 +1,19 @@
-import { useEffect, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router';
-import { useFocusable } from '@noriginmedia/norigin-spatial-navigation';
-import { streamUrl } from '../api/streams';
-import { useAction } from '../input/useAction';
-import { createShakaPlayer } from '../player/shakaPlayer';
-import type { Player } from '../player/types';
-import { Message } from '../ui/Message';
+import { useEffect, useRef, useState } from "react";
+import { useNavigate, useParams } from "react-router";
+import { useFocusable } from "@noriginmedia/norigin-spatial-navigation";
+import { streamUrl } from "../api/streams";
+import { useAction } from "../input/useAction";
+import { createShakaPlayer } from "../player/shakaPlayer";
+import type { Player } from "../player/types";
+import { Message } from "../ui/Message";
 
+const BASE_URL = "https://vidnest.fun/";
 const SEEK_SECONDS = 10;
 const CONTROLS_TIMEOUT_MS = 3000;
 
 export function PlayerScreen() {
   // Only episode routes have a season and episode.
-  const { id = '', season, episode } = useParams();
+  const { id = "", season, episode } = useParams();
   const navigate = useNavigate();
   const videoRef = useRef<HTMLVideoElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
@@ -44,13 +45,13 @@ export function PlayerScreen() {
   };
 
   const { ref, focusSelf } = useFocusable<object, HTMLElement>({
-    focusKey: 'player',
+    focusKey: "player",
     onEnterPress: (_props, details) => {
       if ((details.pressedKeys.enter ?? 0) <= 1) toggle();
     },
     onArrowPress: (direction) => {
-      if (direction === 'left') seek(-SEEK_SECONDS);
-      else if (direction === 'right') seek(SEEK_SECONDS);
+      if (direction === "left") seek(-SEEK_SECONDS);
+      else if (direction === "right") seek(SEEK_SECONDS);
       else showControls();
       return false;
     },
@@ -58,23 +59,23 @@ export function PlayerScreen() {
 
   useAction((action) => {
     switch (action) {
-      case 'back':
-      case 'stop':
+      case "back":
+      case "stop":
         void navigate(-1);
         break;
-      case 'playPause':
+      case "playPause":
         toggle();
         break;
-      case 'play':
+      case "play":
         play();
         break;
-      case 'pause':
+      case "pause":
         pause();
         break;
-      case 'rewind':
+      case "rewind":
         seek(-SEEK_SECONDS);
         break;
-      case 'fastForward':
+      case "fastForward":
         seek(SEEK_SECONDS);
         break;
     }
@@ -83,7 +84,10 @@ export function PlayerScreen() {
   useEffect(() => focusSelf(), [focusSelf]);
 
   useEffect(() => {
-    const timer = setTimeout(() => setRecentlyActive(false), CONTROLS_TIMEOUT_MS);
+    const timer = setTimeout(
+      () => setRecentlyActive(false),
+      CONTROLS_TIMEOUT_MS,
+    );
     return () => clearTimeout(timer);
   }, [activity]);
 
@@ -95,7 +99,7 @@ export function PlayerScreen() {
 
     const fail = (error: unknown) => {
       if (cancelled) return;
-      console.error('Playback failed', error);
+      console.error("Playback failed", error);
       setFailed(true);
     };
 
@@ -109,7 +113,9 @@ export function PlayerScreen() {
       playerRef.current = created;
       await created.load(
         streamUrl(
-          season && episode ? { type: 'tv', id, season, episode } : { type: 'movie', id },
+          season && episode
+            ? { type: "tv", id, season, episode }
+            : { type: "movie", id },
         ),
       );
       if (!cancelled) await created.play().catch(() => setPaused(true));
@@ -124,30 +130,59 @@ export function PlayerScreen() {
   }, [id, season, episode]);
 
   if (failed) {
-    return <Message title="Could not play this video">Press Back to return.</Message>;
+    return (
+      <Message title="Could not play this video">Press Back to return.</Message>
+    );
   }
 
+  const isTvShow = season && episode;
+  const embedUrl = new URL(
+    isTvShow ? `/tv/${id}/${season}/${episode}` : `/movie/${id}`,
+    BASE_URL,
+  );
+
   return (
-    <main ref={ref} className="screen player" onClick={toggle} onMouseMove={showControls}>
-      <video
-        ref={videoRef}
-        className="player__video"
-        onPlay={() => setPaused(false)}
-        onPause={() => setPaused(true)}
-        onTimeUpdate={(event) => {
-          // Written directly to the DOM to avoid re-rendering several times a second.
-          const { currentTime, duration } = event.currentTarget;
-          if (progressRef.current && duration > 0) {
-            progressRef.current.style.transform = `scaleX(${currentTime / duration})`;
-          }
-        }}
-      />
-      <div className={`player__controls${paused || recentlyActive ? ' is-visible' : ''}`}>
-        {paused ? 'Paused' : 'Playing'}
-        <div className="player__track">
-          <div ref={progressRef} className="player__progress" />
-        </div>
-      </div>
+    <main
+      ref={ref}
+      className="screen player"
+      onClick={toggle}
+      onMouseMove={showControls}
+    >
+      <iframe
+        src={embedUrl.toString()}
+        frameBorder="0"
+        scrolling="no"
+        title="Video player"
+        allow="encrypted-media; autoplay; fullscreen; picture-in-picture"
+        allowFullScreen
+        className="player__embed"
+      >
+        Your device doesn't support embedding
+      </iframe>
     </main>
   );
+
+  // return (
+  //   <main ref={ref} className="screen player" onClick={toggle} onMouseMove={showControls}>
+  //     <video
+  //       ref={videoRef}
+  //       className="player__video"
+  //       onPlay={() => setPaused(false)}
+  //       onPause={() => setPaused(true)}
+  //       onTimeUpdate={(event) => {
+  //         // Written directly to the DOM to avoid re-rendering several times a second.
+  //         const { currentTime, duration } = event.currentTarget;
+  //         if (progressRef.current && duration > 0) {
+  //           progressRef.current.style.transform = `scaleX(${currentTime / duration})`;
+  //         }
+  //       }}
+  //     />
+  //     <div className={`player__controls${paused || recentlyActive ? ' is-visible' : ''}`}>
+  //       {paused ? 'Paused' : 'Playing'}
+  //       <div className="player__track">
+  //         <div ref={progressRef} className="player__progress" />
+  //       </div>
+  //     </div>
+  //   </main>
+  // );
 }
