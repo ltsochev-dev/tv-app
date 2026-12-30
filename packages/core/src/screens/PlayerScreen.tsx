@@ -13,7 +13,12 @@ import type { Player } from "../player/types";
 import { Button } from "../ui/Button";
 import { Message } from "../ui/Message";
 import { PlayerControls, SEEK_BAR_KEY } from "../ui/PlayerControls";
-import { playbackQuery, serverList, type ServerName } from "../api/proxmox";
+import {
+  playbackQuery,
+  serverList,
+  subtitleQuery,
+  type ServerName,
+} from "../api/proxmox";
 import { useQuery } from "@tanstack/react-query";
 import { SubtitlePicker } from "../ui/SubtitlePicker";
 import { ServerPicker } from "../ui/ServerPicker";
@@ -39,6 +44,9 @@ export function PlayerScreen() {
   const { data: playbackData } = useQuery(
     playbackQuery({ id, season, episode }, server),
   );
+  const { data: subtitleList } = useQuery(
+    subtitleQuery({ id, season, episode }),
+  );
   const [menu, setMenu] = useState<"servers" | "subtitles" | null>(null);
   const [subtitleId, setSubtitleId] = useState<string | null>();
   const serverNames = useMemo(
@@ -49,10 +57,8 @@ export function PlayerScreen() {
     [],
   );
 
-  const subtitleList = playbackData?.subtitles;
-
   const subtitles = useMemo(
-    () => new Map((subtitleList ?? []).map((s) => [s.url, s.lang])),
+    () => new Map((subtitleList ?? []).map((s) => [s.file, s.label])),
     [subtitleList],
   );
 
@@ -177,9 +183,9 @@ export function PlayerScreen() {
   const handleSubtitleChange = useCallback(
     (key: string | null) => {
       setSubtitleId(key);
-      const sub = subtitleList?.find((sub) => sub.url === key);
+      const sub = subtitleList?.find((sub) => sub.file === key);
       if (sub) {
-        playerRef.current?.setSubtitle(sub);
+        playerRef.current?.setSubtitle({ url: sub.file, lang: sub.label });
       }
 
       if (!key) {

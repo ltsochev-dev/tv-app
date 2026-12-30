@@ -3,6 +3,7 @@ import { decryptCipherResponse, generateNonce } from "./decrypt";
 import { z } from "zod";
 
 const BASE_URL = "https://promox.vidnest.fun" as const;
+const SUBTITLE_URL = "https://sub.vdrk.site/" as const;
 
 export type ServerConfig = {
   name: string;
@@ -37,6 +38,16 @@ export const playbackResponseSchema = z.object({
 
 export type PlaybackSubtitle = z.infer<typeof playbackSubtitleSchema>;
 export type PlaybackResponse = z.infer<typeof playbackResponseSchema>;
+
+export const subtitleEntrySchema = z.object({
+  label: z.string(),
+  file: z.url(),
+});
+
+export const subtitleResponse = z.array(subtitleEntrySchema);
+
+export type SubtitleEntry = z.infer<typeof subtitleEntrySchema>;
+export type SubtitleResponse = z.infer<typeof subtitleResponse>;
 
 export const serverList = {
   catflix: {
@@ -169,4 +180,33 @@ async function fetchPlayback(
   }
 
   return response;
+}
+
+export const subtitleQuery = (item: Playable) =>
+  queryOptions({
+    queryKey: ["subtitles", item.id, item.episode, item.season],
+    queryFn: async ({ signal }) => {
+      const response = await fetchSubtitles(item, signal);
+
+      return subtitleResponse.parse(response);
+    },
+    staleTime: Infinity,
+  });
+
+async function fetchSubtitles(item: Playable, signal: AbortSignal) {
+  const mediaType = item.episode && item.season ? "tv" : "movie";
+  const url = new URL(
+    ["v2", mediaType, item.id, item.season, item.episode]
+      .filter(Boolean)
+      .join("/"),
+    SUBTITLE_URL,
+  );
+
+  const response = await fetch(url, { signal });
+
+  if (!response.ok) {
+    throw new Error(`Playback request failed: ${response.status}`);
+  }
+
+  return response.json();
 }
