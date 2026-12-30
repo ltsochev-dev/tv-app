@@ -149,8 +149,16 @@ async function fetchPlayback(
   server: ServerConfig,
   signal: AbortSignal,
 ): Promise<Response> {
+  const mediaType = item.episode && item.season ? "tv" : "movie";
+  const movieUrl =
+    mediaType === "tv" && server.movieUrl.endsWith("movie")
+      ? server.movieUrl.replace("movie", "tv")
+      : server.movieUrl;
   const nonce = generateNonce();
-  const url = new URL(`${server.movieUrl}/${item.id}`, BASE_URL);
+  const url = new URL(
+    [movieUrl, item.id, item.season, item.episode].filter(Boolean).join("/"),
+    BASE_URL,
+  );
 
   url.searchParams.set("_n", nonce);
 
