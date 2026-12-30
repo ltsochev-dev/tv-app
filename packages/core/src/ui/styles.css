@@ -387,12 +387,12 @@ p {
 
 .player__controls {
   position: absolute;
+  top: 0;
   right: 0;
   bottom: 0;
   left: 0;
-  padding: 3rem 5rem;
-  background: rgba(0, 0, 0, 0.7);
   opacity: 0;
+  pointer-events: none;
   transition: opacity 200ms;
 }
 
@@ -400,17 +400,109 @@ p {
   opacity: 1;
 }
 
-.player__track {
+/* Only the bars take clicks, so the video between them stays clickable. */
+.player__controls.is-visible .player__top,
+.player__controls.is-visible .player__bottom {
+  pointer-events: auto;
+}
+
+.player__top {
+  position: absolute;
+  top: 3rem;
+  left: 5rem;
+}
+
+.player__right {
+  position: absolute;
+  top: 50%;
+  right: 5rem;
+}
+
+.player__bottom {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 2rem 5rem 3rem;
+  background: rgba(0, 0, 0, 0.7);
+  cursor: default;
+}
+
+.player__buttons {
+  display: flex;
+  align-items: center;
+  margin-top: 1rem;
+}
+
+.player__buttons .button {
+  min-width: 11rem;
+  text-align: center;
+}
+
+.player__time {
+  margin-right: auto;
+  color: var(--muted);
+}
+
+.seekbar {
+  padding: 1rem 0;
+  cursor: pointer;
+}
+
+.seekbar__track {
   height: 0.5rem;
-  margin-top: 1.5rem;
   background: rgba(255, 255, 255, 0.3);
 }
 
-.player__progress {
+.seekbar.is-focused .seekbar__track {
+  box-shadow: 0 0 0 0.2rem var(--text);
+}
+
+.seekbar__progress {
   height: 100%;
   background: var(--accent);
   transform: scaleX(0);
   transform-origin: left;
+}
+
+.picker {
+  position: relative;
+}
+
+.picker .picker__trigger {
+  margin-right: 0;
+  white-space: nowrap;
+}
+
+.picker__menu {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  min-width: 100%;
+  max-height: 30rem;
+  margin-bottom: 1rem;
+  padding: 0.5rem;
+  overflow-y: auto;
+  border-radius: 0.5rem;
+  background: var(--surface);
+}
+
+.picker__option {
+  padding: 1rem 2rem;
+  border-radius: 0.5rem;
+  color: var(--muted);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.picker__option.is-selected {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.picker__option.is-focused {
+  background: var(--accent);
+  color: var(--bg);
 }
 
 .message {
