@@ -466,41 +466,73 @@ p {
 }
 
 .picker {
-  position: relative;
+  display: flex;
+  margin-left: 1.5rem;
 }
 
-.picker .picker__trigger {
+.picker .picker__button {
+  max-width: 28rem;
   margin-right: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.picker__menu {
-  position: absolute;
+.sidebar__backdrop {
+  position: fixed;
+  top: 0;
   right: 0;
-  bottom: 100%;
-  min-width: 100%;
-  max-height: 30rem;
-  margin-bottom: 1rem;
-  padding: 0.5rem;
-  overflow-y: auto;
-  border-radius: 0.5rem;
-  background: var(--surface);
+  bottom: 0;
+  left: 0;
+  z-index: 1;
 }
 
-.picker__option {
-  padding: 1rem 2rem;
+.sidebar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  width: 32rem;
+  padding: 3rem 2rem;
+  background: var(--bg);
+  animation: sidebar-in 150ms ease-out;
+}
+
+@keyframes sidebar-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+.sidebar__title {
+  flex: none;
+  margin-bottom: 1.5rem;
+  padding: 0 1.5rem;
+  font-size: 2rem;
+}
+
+.sidebar__options {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.sidebar__option {
+  padding: 1rem 1.5rem;
   border-radius: 0.5rem;
   color: var(--muted);
-  white-space: nowrap;
   cursor: pointer;
 }
 
-.picker__option.is-selected {
+.sidebar__option.is-selected {
   color: var(--text);
   font-weight: 600;
 }
 
-.picker__option.is-focused {
+.sidebar__option.is-focused {
   background: var(--accent);
   color: var(--bg);
 }

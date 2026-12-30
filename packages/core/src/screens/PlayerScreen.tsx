@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import {
   FocusContext,
@@ -13,8 +13,10 @@ import type { Player } from "../player/types";
 import { Button } from "../ui/Button";
 import { Message } from "../ui/Message";
 import { PlayerControls, SEEK_BAR_KEY } from "../ui/PlayerControls";
-import { playbackQuery, type ServerName } from "../api/proxmox";
+import { playbackQuery, serverList, type ServerName } from "../api/proxmox";
 import { useQuery } from "@tanstack/react-query";
+import { SubtitlePicker } from "../ui/SubtitlePicker";
+import { ServerPicker } from "../ui/ServerPicker";
 
 const SEEK_SECONDS = 10;
 const CONTROLS_TIMEOUT_MS = 3000;
@@ -33,12 +35,26 @@ export function PlayerScreen() {
   // Changes on every interaction, which restarts the hide timer below.
   const [activity, setActivity] = useState(0);
   const [recentlyActive, setRecentlyActive] = useState(true);
-  const [server, _] = useState<ServerName>("beta");
-  const {
-    data: playbackData,
-    isLoading,
-    isFetching,
-  } = useQuery(playbackQuery({ id, season, episode }, server));
+  const [server, setServer] = useState<ServerName>("beta");
+  const { data: playbackData } = useQuery(
+    playbackQuery({ id, season, episode }, server),
+  );
+  const [menu, setMenu] = useState<"servers" | "subtitles" | null>(null);
+  const [subtitleId, setSubtitleId] = useState<string | null>();
+  const serverNames = useMemo(
+    () =>
+      new Map(
+        Object.entries(serverList).map(([key, value]) => [key, value.name]),
+      ),
+    [],
+  );
+
+  const subtitleList = playbackData?.subtitles;
+
+  const subtitles = useMemo(
+    () => new Map((subtitleList ?? []).map((s) => [s.url, s.lang])),
+    [subtitleList],
+  );
 
   const showControls = () => {
     setRecentlyActive(true);
@@ -158,6 +174,21 @@ export function PlayerScreen() {
     };
   }, [id, season, episode, playbackUrl]);
 
+  const handleSubtitleChange = useCallback(
+    (key: string | null) => {
+      setSubtitleId(key);
+      const sub = subtitleList?.find((sub) => sub.url === key);
+      if (sub) {
+        playerRef.current?.setSubtitle(sub);
+      }
+
+      if (!key) {
+        playerRef.current?.setSubtitle(undefined);
+      }
+    },
+    [subtitleList],
+  );
+
   if (failed) {
     return (
       <Message title="Could not play this video">
@@ -165,8 +196,6 @@ export function PlayerScreen() {
       </Message>
     );
   }
-
-  console.log({ playbackData, isLoading, isFetching });
 
   return (
     <FocusContext value={focusKey}>
@@ -199,7 +228,24 @@ export function PlayerScreen() {
           onSeekBy={seek}
           onSeekTo={seekTo}
           onActivity={showControls}
-        />
+        >
+          <SubtitlePicker
+            subtitles={subtitles}
+            value={subtitleId}
+            onChange={handleSubtitleChange}
+            open={menu === "subtitles"}
+            onOpenChange={(open) => setMenu(open ? "subtitles" : null)}
+            onFocus={showControls}
+          />
+          <ServerPicker
+            servers={serverNames}
+            value={server}
+            onChange={(val) => setServer(val as ServerName)}
+            open={menu === "servers"}
+            onOpenChange={(open) => setMenu(open ? "servers" : null)}
+            onFocus={showControls}
+          />
+        </PlayerControls>
       </main>
     </FocusContext>
   );

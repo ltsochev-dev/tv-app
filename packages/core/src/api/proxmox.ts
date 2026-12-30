@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { decryptCipherResponse, generateNonce } from "./decrypt";
+import { z } from "zod";
 
 const BASE_URL = "https://promox.vidnest.fun" as const;
 
@@ -20,6 +21,22 @@ export type RawResponse = {
   n: string;
   v: string;
 };
+
+export const playbackSubtitleSchema = z.object({
+  url: z.string(),
+  lang: z.string(),
+});
+
+export const playbackResponseSchema = z.object({
+  url: z.string(),
+  type: z.enum(["hls", "dash"]),
+  quality: z.string(),
+  status: z.enum(["success", "error"]),
+  subtitles: z.array(playbackSubtitleSchema),
+});
+
+export type PlaybackSubtitle = z.infer<typeof playbackSubtitleSchema>;
+export type PlaybackResponse = z.infer<typeof playbackResponseSchema>;
 
 export const serverList = {
   catflix: {
@@ -119,7 +136,9 @@ export const playbackQuery = (item: Playable, serverName: ServerName) => {
     queryKey: ["playback", mediaType, serverName, item.id],
     queryFn: async ({ signal }) => {
       const response = await fetchPlayback(item, config, signal);
-      return decryptCipherResponse(response);
+      const data = await decryptCipherResponse(response);
+
+      return playbackResponseSchema.parse(data);
     },
     staleTime: Infinity,
   });

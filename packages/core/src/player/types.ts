@@ -1,4 +1,5 @@
 import type shaka from "shaka-player";
+import type { PlaybackSubtitle } from "../api/proxmox";
 
 /** Screens use only this, so a platform-specific player (e.g. Tizen AVPlay) can replace Shaka. */
 export interface Player {
@@ -12,6 +13,7 @@ export interface Player {
   requestType: {
     SEGMENT: shaka.net.NetworkingEngine.RequestType.SEGMENT;
   };
+  setSubtitle(subtitle?: PlaybackSubtitle): Promise<void>;
 }
 
 export type CreatePlayer = (
